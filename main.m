@@ -33,7 +33,15 @@ static void devicesChanged(void *context, io_iterator_t iterator) {
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     self.clock = [NSDateFormatter new];
     self.clock.dateFormat = @"HH:mm:ss";
+    // Seed only our status item's first position. Leave subsequent user moves to macOS.
+    NSString *name = @"KeyboardLevel";
+    NSString *positionKey = [@"NSStatusItem Preferred Position " stringByAppendingString:name];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    if (![defaults objectForKey:positionKey]) {
+        [defaults setDouble:210.0 forKey:positionKey];
+    }
     self.item = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
+    self.item.autosaveName = name;
     NSStatusBarButton *button = self.item.button;
     button.image = [NSImage imageWithSystemSymbolName:@"keyboard" accessibilityDescription:@"键盘电量"];
     button.imagePosition = NSImageLeading;
